@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>WIRABUMI: Rotasi dan Revolusi Bumi</title>
+<meta name="claude:search" content="Media pembelajaran interaktif IPAS kelas VI tentang tata surya, rotasi dan revolusi bumi. Berisi materi, animasi, video rujukan, kuis, dan aktivitas seret-letakkan bertema luar angkasa.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--n:#0b1f4d;--c:#8fd3ff;--w:#fff;--y:#ffd23f;--p:#163372;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--n) radial-gradient(#ffffff66 1px,transparent 1.5px) 0 0/47px 53px;color:var(--w);font:500 17px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.2;margin:.4em 0;color:var(--y)}
+h1{font-size:clamp(2.6rem,12vw,4.6rem)}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}
+button,.btn{font:800 1rem Nunito,system-ui,sans-serif;border:0;border-radius:30px;padding:9px 16px;background:var(--c);color:var(--n);cursor:pointer;text-decoration:none;display:inline-block}
+.go{background:var(--y);font-size:1.15rem}
+.mid{text-align:center}
+.box{background:var(--p);border-radius:16px;padding:12px 16px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.grid button{border-radius:16px;padding:16px}
+.grid b{display:block;font-size:2.4rem}
+.wira{display:flex;gap:12px;align-items:center;text-align:left}
+.wira i{font-size:3.6rem;font-style:normal}
+table{width:100%;border-collapse:collapse;min-width:480px}td,th{border:1px solid var(--c);padding:6px;text-align:left;vertical-align:top}th{color:var(--y)}
+.scroll{overflow-x:auto}
+svg{width:100%;max-height:300px;display:block}
+svg text{fill:#fff;font:800 12px Nunito,sans-serif;text-anchor:middle}
+.spin{animation:s 8s linear infinite;transform-origin:center;transform-box:fill-box}
+@keyframes s{to{transform:rotate(360deg)}}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok{background:#7ee787!important}.no{background:#ff9b9b!important}
+.zone{border:2px dashed var(--c);border-radius:14px;padding:8px;min-height:64px}
+.chip{margin:4px}.sel{outline:4px solid var(--y)}
+[contenteditable]{border-bottom:2px dashed var(--y);display:inline-block;min-width:180px}
+</style></head><body><main><nav id="nav"></nav><div id="app" aria-live="polite"></div></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+let page='cover',hist=[],sound=false;
+const order=['cover','buka','petunjuk','kompetensi','menu','m1','m2','m3','video','evaluasi','dnd1','dnd2','profil'];
+const wira=t=>`<div class="box wira"><i>👨‍🚀</i><div><b>Kapten WIRA</b><br>${t}</div></div>`;
+const box=(h,t)=>`<div class="box"><h3>${h}</h3>${t}</div>`;
+const list=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const btn=(p,t,c='')=>`<button class="${c}" onclick="go('${p}')">${t}</button>`;
+const planets=[['Merkurius','#b8b8b8',4,'Planet terkecil dan paling dekat dengan Matahari.'],['Venus','#f2b661',7,'Planet terpanas karena awan tebalnya menahan panas.'],['Bumi','#3fa9f5',7,'Tempat tinggal kita: ada air cair dan udara untuk bernapas.'],['Mars','#e8603c',5,'Disebut planet merah karena tanahnya mengandung besi berkarat.'],['Jupiter','#d9a879',17,'Planet terbesar, memiliki badai raksasa.'],['Saturnus','#e9d28a',14,'Terkenal dengan cincinnya yang indah.'],['Uranus','#8fe3e0',11,'Berwarna biru kehijauan dan berputar miring sekali.'],['Neptunus','#5b7cfa',11,'Planet terjauh, sangat dingin dan berangin kencang.']];
+const sun='<circle cx="X" cy="100" r="26" fill="#ffd23f"/>';
+const solar=()=>`<svg viewBox="0 0 400 200" role="img" aria-label="Matahari dan delapan planet berurutan">${sun.replace('X',0)}${planets.map((p,i)=>`<circle cx="${52+i*44}" cy="100" r="${p[2]}" fill="${p[1]}"/>${p[0]=='Saturnus'?`<ellipse cx="${52+i*44}" cy="100" rx="22" ry="5" fill="none" stroke="#e9d28a" stroke-width="2"/>`:''}<text x="${52+i*44}" y="${i%2?140:68}">${p[0]}</text>`).join('')}</svg>`;
+const earth=(x,y,r)=>`<g transform="translate(${x} ${y})"><g class="spin"><circle r="${r}" fill="#3fa9f5"/><path d="M${-r*.6} ${-r*.3}q${r*.5} ${-r*.6} ${r*.7} 0t${-r*.3} ${r*.6}zM${r*.2} ${r*.3}l${r*.5} 0 ${-r*.3} ${r*.45}z" fill="#56c46b"/></g></g>`;
+const rot=()=>`<svg viewBox="0 0 400 200" role="img" aria-label="Rotasi bumi: sisi menghadap matahari siang">${sun.replace('X',20)}${earth(240,100,70)}<path d="M240 30a70 70 0 0 1 0 140z" fill="#000" opacity=".55"/><line x1="268" y1="12" x2="212" y2="188" stroke="#fff" stroke-dasharray="5"/><text x="205" y="105">Siang</text><text x="280" y="105">Malam</text></svg><p class="mid">Dilihat dari atas Kutub Utara, Bumi berputar berlawanan arah jarum jam.</p>`;
+const rev=()=>`<svg viewBox="0 0 400 220" role="img" aria-label="Revolusi bumi mengelilingi matahari">${sun.replace('X',200).replace('100','110')}<ellipse cx="200" cy="110" rx="160" ry="80" fill="none" stroke="#8fd3ff" stroke-dasharray="4"/>${[[40,110,'Maret'],[200,190,'Juni'],[360,110,'September'],[200,30,'Desember']].map(a=>`<text x="${a[0]}" y="${a[1]+24}">${a[2]}</text><circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#fff"/>`).join('')}<circle r="12" fill="#3fa9f5"><animateMotion dur="10s" repeatCount="indefinite" path="M40 110a160 80 0 1 0 320 0a160 80 0 1 0 -320 0"/></circle></svg>`;
+const Q=[['Pusat tata surya adalah …',['Bumi','Bulan','Matahari','Jupiter'],2],['Bumi adalah planet urutan ke- … dari Matahari.',['Satu','Dua','Tiga','Empat'],2],['Rotasi bumi adalah gerak bumi …',['mengelilingi Matahari','berputar pada porosnya','mengelilingi Bulan','menjauhi Matahari'],1],['Revolusi bumi adalah gerak bumi …',['mengelilingi Matahari','berputar pada porosnya','mengelilingi Bulan','naik dan turun'],0],['Perbedaan yang tepat adalah …',['rotasi mengelilingi Matahari','revolusi berputar pada poros','rotasi berputar pada poros, revolusi mengelilingi Matahari','keduanya sama'],2],['Waktu satu kali rotasi dan revolusi adalah …',['24 jam dan 365¼ hari','365¼ hari dan 24 jam','12 jam dan 30 hari','7 hari dan 1 bulan'],0],['Akibat rotasi bumi adalah …',['pergantian musim','gerak semu tahunan Matahari','kalender Masehi','perbedaan waktu'],3],['Akibat revolusi bumi adalah …',['gerak semu harian Matahari','pergantian musim','siang dan malam','perbedaan waktu'],1],['Saat wilayahmu membelakangi Matahari, di sana terjadi …',['siang','malam','musim panas','musim semi'],1],['Pergantian musim disebabkan revolusi bumi dan …',['jarak Bulan','kemiringan sumbu bumi','awan','rotasi Bulan'],1]];
+let qi=0,score=0;
+const acts={dnd1:{t:'Rotasi atau revolusi?',z:['Rotasi bumi','Revolusi bumi'],i:[['Pergantian siang dan malam',0],['Pergantian musim',1],['Perbedaan waktu',0],['Gerak semu tahunan Matahari',1],['Gerak semu harian Matahari',0],['Perbedaan lama siang dan malam',1]]},
+dnd2:{t:'Pasangkan istilah dengan pengertiannya',z:['Bumi berputar pada porosnya','Bumi mengelilingi Matahari','Garis khayal tempat bumi berputar','Lintasan bumi mengelilingi Matahari','Bintang pusat tata surya'],i:[['Orbit bumi',3],['Matahari',4],['Rotasi bumi',0],['Poros bumi',2],['Revolusi bumi',1]]}};
+function act(k){const a=acts[k];return `<h2>${a.t}</h2><p>Seret kartu ke kotaknya, atau ketuk kartu lalu ketuk kotak.</p><div class="zone" data-z="-1">${a.i.map((x,n)=>`<button class="chip" draggable="true" data-a="${x[1]}" id="c${n}">${x[0]}</button>`).join('')}</div><div class="grid" style="margin:10px 0">${a.z.map((z,n)=>`<div class="zone" data-z="${n}"><b>${z}</b><br></div>`).join('')}</div><button class="go" onclick="check()">Periksa jawaban</button> ${btn(k,'Ulangi')}<p id="fb"></p>${k=='dnd1'?btn('dnd2','Aktivitas 2','go'):btn('menu','Selesai','go')}`}
+let picked=null;
+function move(c,z){z.appendChild(c);c.classList.remove('sel','ok','no');picked=null}
+function wire(){app.querySelectorAll('.chip').forEach(c=>{c.ondragstart=e=>{picked=c;e.dataTransfer.setData('text',c.id)};c.onclick=e=>{e.stopPropagation();if(picked)picked.classList.remove('sel');picked=c;c.classList.add('sel')}});app.querySelectorAll('.zone').forEach(z=>{z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();picked&&move(picked,z)};z.onclick=()=>picked&&move(picked,z)})}
+function check(){let b=0,all=app.querySelectorAll('.chip');all.forEach(c=>{const ok=c.parentNode.dataset.z==c.dataset.a;b+=ok;c.classList.remove('ok','no');c.classList.add(ok?'ok':'no')});$('#fb').textContent=b==all.length?'Benar semua! Hebat, Penjelajah!':`${b} dari ${all.length} benar. Kartu merah perlu diperbaiki.`}
+function quiz(){if(qi>=Q.length)return `<div class="mid"><h2>Skormu ${score*10}</h2>${wira(score>=7?'Hebat! Lanjutkan ke aktivitas seret-letakkan.':'Ayo baca materi lagi, lalu coba sekali lagi. Kamu bisa!')}<button onclick="qi=score=0;render()">Ulangi kuis</button> ${btn('dnd1','Aktivitas seret-letakkan','go')}</div>`;const q=Q[qi];return `<h2>Soal ${qi+1} dari ${Q.length}</h2><div class="box">${q[0]}</div>${q[1].map((o,n)=>`<button class="opt" onclick="ans(${n})">${'ABCD'[n]}. ${o}</button>`).join('')}<div id="fb"></div>`}
+function ans(n){const q=Q[qi],o=app.querySelectorAll('.opt');o.forEach(b=>b.disabled=true);o[q[2]].classList.add('ok');const ok=n==q[2];if(ok)score++;else o[n].classList.add('no');$('#fb').innerHTML=`<p>${ok?'Benar! Kerja bagus.':'Belum tepat. Jawaban benar ditandai hijau.'}</p><button class="go" onclick="qi++;render()">Lanjut</button>`}
+const V={
+cover:()=>`<div class="mid"><h1>WIRABUMI</h1><h3>Wahana Interaktif Rotasi dan Revolusi Bumi</h3>${rev()}<p>IPAS, Kelas VI Sekolah Dasar</p>${btn('buka','Mulai','go')}</div>`,
+buka:()=>`<div class="mid">${wira('Halo, teman-teman! Selamat datang di WIRABUMI. Bersama Kapten WIRA, kita akan menjelajahi luar angkasa dan mengenal lebih dekat planet bumi. Sudah siap belajar tentang rotasi dan revolusi bumi? Ayo, kita mulai petualangan!')}${btn('petunjuk','Mulai Belajar','go')}</div>`,
+petunjuk:()=>`<h2>Petunjuk penggunaan</h2>${wira('Kenali tombol-tombol kapal kita.')}<div class="box">${list(['🏠 Beranda: kembali ke menu utama','▶ Lanjut: ke halaman berikutnya','◀ Kembali: ke halaman sebelumnya','🔊 Suara: menyalakan atau mematikan narasi','📚 Materi: membuka pembahasan','📝 Evaluasi: mengerjakan soal','✖ Keluar: mengakhiri pembelajaran'])}</div>`,
+kompetensi:()=>`<h2>Kompetensi</h2>${box('Capaian pembelajaran (Fase C, ringkasan)','Peserta didik memahami sistem tata surya serta kaitan rotasi dan revolusi bumi dengan peristiwa di kehidupan sehari-hari.')}${box('Tujuan pembelajaran','Peserta didik mampu:'+list(['menjelaskan kedudukan bumi dalam sistem tata surya','mengidentifikasi karakteristik rotasi dan revolusi bumi','menjelaskan perbedaan rotasi dan revolusi bumi','mengidentifikasi pengaruhnya dalam kehidupan sehari-hari']))}`,
+menu:()=>`<h2>Menu utama</h2>${wira('Mau menjelajah ke mana?')}<div class="grid">${[['kompetensi','🎯','Kompetensi'],['video','🎬','Video'],['m1','🪐','Materi'],['evaluasi','🏆','Evaluasi'],['profil','🧑‍💻','Profil Pengembang']].map(m=>btn(m[0],`<b>${m[1]}</b>${m[2]}`)).join('')}</div>`,
+m1:()=>`<h2>Materi 1: Sistem tata surya</h2>${wira('Tata surya adalah kumpulan benda langit yang terdiri atas Matahari sebagai pusat dan benda-benda yang mengelilinginya. Matahari adalah bintang. Gravitasinya menjaga planet tetap di orbit. Bumi adalah planet ketiga.')}${solar()}<p class="mid">Ukuran dan jarak tidak sesuai skala.</p><div class="grid">${planets.map(p=>box(p[0],p[3])).join('')}</div>`,
+m2:()=>`<h2>Materi 2: Gerak bumi</h2>${wira('Bumi punya dua gerak utama: rotasi dan revolusi.')}${box('Rotasi bumi','Bumi berputar pada porosnya, dari barat ke timur, satu kali dalam sekitar 24 jam.'+rot())}${box('Revolusi bumi','Bumi mengelilingi Matahari pada orbitnya (hampir bulat), satu kali dalam sekitar 365¼ hari atau satu tahun.'+rev())}<div class="scroll"><table><tr><th>Hal</th><th>Rotasi</th><th>Revolusi</th></tr>${[['Pengertian','Berputar pada poros','Mengelilingi Matahari'],['Arah/bentuk','Barat ke timur','Barat ke timur, lintasan elips'],['Waktu','±24 jam','±365¼ hari'],['Akibat','Siang-malam, beda waktu','Musim, gerak semu tahunan']].map(r=>`<tr><td>${r.join('</td><td>')}</td></tr>`).join('')}</table></div>`,
+m3:()=>`<h2>Materi 3: Pengaruh gerak bumi</h2><h3>Akibat rotasi</h3><div class="grid">${box('🌗 Siang dan malam','Sisi yang menghadap Matahari siang, sisi lainnya malam.')}${box('🌅 Gerak semu harian','Matahari tampak terbit di timur dan terbenam di barat, padahal Bumi yang berputar.')}${box('🕒 Perbedaan waktu','Pukul 07.00 WIB sama dengan 08.00 WITA dan 09.00 WIT.')}${box('🌀 Angin dan arus laut','Berbelok ke kanan di belahan utara dan ke kiri di selatan.')}</div><h3>Akibat revolusi</h3><p>Sumbu Bumi miring sekitar 23,5°. Sambil mengelilingi Matahari, belahan utara dan selatan bergantian condong ke arah Matahari.</p><svg viewBox="0 0 400 130" role="img" aria-label="Kemiringan sumbu pada Juni dan Desember">${sun.replace('X',200).replace('100','60')}${[[70,'Juni: utara condong ke Matahari'],[330,'Desember: selatan condong']].map(a=>`${earth(a[0],60,30)}<line x1="${a[0]+17}" y1="20" x2="${a[0]-17}" y2="100" stroke="#fff" stroke-width="2"/><text x="${a[0]<200?100:300}" y="122">${a[1]}</text>`).join('')}</svg><div class="grid">${box('🍂 Empat musim','Semi, panas, gugur, dan dingin di wilayah tertentu. Tidak sama di seluruh Bumi: Indonesia mengalami musim hujan dan kemarau, yang terutama dipengaruhi angin muson.')}${box('⏳ Lama siang-malam','Belahan yang condong ke Matahari mengalami siang lebih lama.')}${box('☀️ Gerak semu tahunan','Matahari tampak bergeser ke utara lalu ke selatan sepanjang tahun.')}${box('📅 Kalender Masehi','Setahun 365 hari. Umumnya tiap 4 tahun ditambah 1 hari (tahun kabisat).')}</div>`,
+video:()=>`<h2>Video pembelajaran</h2>${wira('Tonton bersama gurumu, lalu ceritakan satu hal yang kamu pelajari.')}<div class="grid">${[['Sistem tata surya','Sebutkan urutan planetnya.','sistem tata surya'],['Rotasi bumi','Mengapa ada siang dan malam?','rotasi bumi'],['Revolusi bumi','Berapa lama satu revolusi?','revolusi bumi'],['Pengaruhnya sehari-hari','Pengaruh mana yang kamu rasakan?','pengaruh rotasi dan revolusi bumi']].map(v=>box(v[0],`<p>${v[1]}</p><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('video pembelajaran '+v[2]+' kelas 6 SD')}">Cari video</a>`)).join('')}</div>`,
+evaluasi:quiz,dnd1:()=>act('dnd1'),dnd2:()=>act('dnd2'),
+profil:()=>`<h2>Profil pengembang</h2><div class="box mid"><div style="font-size:5rem">🧑‍🏫</div>${[['nama','Nama pengembang'],['prodi','Program studi'],['fak','Fakultas'],['univ','Universitas'],['thn','Tahun pengembangan']].map(f=>`<p>${f[1]}: <span contenteditable data-k="${f[0]}"></span></p>`).join('')}</div>`,
+keluar:()=>`<div class="mid">${wira('Terima kasih sudah menjelajah bersamaku. Sampai jumpa, Penjelajah!')}${btn('cover','Mulai lagi','go')}</div>`};
+function say(){speechSynthesis?.cancel();if(!sound||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(app.innerText.replace(/\p{Extended_Pictographic}/gu,''));u.lang='id-ID';speechSynthesis.speak(u)}
+function go(p){if(p!=page)hist.push(page);page=p;if(p=='evaluasi')qi=score=0;render();scrollTo(0,0)}
+function back(){page=hist.pop()||'cover';render()}
+function next(){go(order[(order.indexOf(page)+1)%order.length])}
+function render(){picked=null;app.innerHTML=V[page]();wire();app.querySelectorAll('[data-k]').forEach(e=>{try{e.textContent=localStorage.getItem('wb-'+e.dataset.k)||''}catch(x){}e.oninput=()=>{try{localStorage.setItem('wb-'+e.dataset.k,e.textContent)}catch(x){}}});
+$('#nav').innerHTML=page=='cover'?'':`<button onclick="back()">◀ Kembali</button>${btn('menu','🏠 Beranda')}${btn('m1','📚 Materi')}${btn('evaluasi','📝 Evaluasi')}<button onclick="sound=!sound;render()">${sound?'🔊 Suara nyala':'🔇 Suara mati'}</button>${btn('keluar','✖ Keluar')}<button class="go" onclick="next()">Lanjut ▶</button>`;say()}
+render();
+</script></body></html>
